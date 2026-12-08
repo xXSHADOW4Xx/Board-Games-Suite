@@ -15,7 +15,7 @@ int main()
              << "        Board Games Menu\n"
              << "==============================\n"
              << "1. Numerical\n"
-             << "1. Obstacles\n"
+             << "2. Obstacles\n"
              << "0. Exit\n"
              << "Choose a game: ";
 
