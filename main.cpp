@@ -4,6 +4,8 @@
 #include "Misere_Game.h"
 #include "obstacles_tic_tac_toe.h"
 #include "Numerical.h"
+#include "word_game.h"
+#include"fivebyfive_game.h"
 #include <iostream>
 using namespace std;
 
@@ -120,13 +122,23 @@ void play_FourInRow()
 
 void play_5x5TicTacToe()
 {
+    auto ui = make_shared<fivebyfiveConsoleUI>();
+    auto board = make_shared<fivebyfiveBoard>();
+    auto players = ui->setup_players();
 
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
 }
 
 
 void play_Word()
 {
+    auto ui = make_shared<WordConsoleUI>();
+    auto board = make_shared<Word>();
+    auto players = ui->setup_players();
 
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
 }
 
 

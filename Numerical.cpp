@@ -111,27 +111,3 @@ std::optional<bgf::Move<int>> NumericalConsoleUI::get_human_move(const bgf::Play
 
     return bgf::Move<int>(x, y, number);
 }
-
-void NumericalConsoleUI::display_board_matrix(const std::vector<std::vector<int>>& matrix) const {
-    if (matrix.empty() || matrix[0].empty()) return;
-
-    int rows = static_cast<int>(matrix.size());
-    int cols = static_cast<int>(matrix[0].size());
-
-    std::cout << "\n    ";
-    for (int j = 0; j < cols; ++j)
-        std::cout << std::setw(cell_width + 1) << j;
-    std::cout << "\n   " << std::string((cell_width + 2) * cols, '-') << "\n";
-
-    for (int i = 0; i < rows; ++i) {
-        std::cout << std::setw(2) << i << " |";
-        for (int j = 0; j < cols; ++j) {
-            if (matrix[i][j] == Numerical::Empty)
-                std::cout << std::setw(cell_width) << ' ' << " |";   
-            else
-                std::cout << std::setw(cell_width) << matrix[i][j] << " |";
-        }
-        std::cout << "\n   " << std::string((cell_width + 2) * cols, '-') << "\n";
-    }
-    std::cout << std::endl;
-}
