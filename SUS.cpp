@@ -9,11 +9,11 @@ using namespace std;
 
 SUSBoard::SUSBoard() : bgf::Board<char> (3, 3, CellBoard)
 {
-    for (int r = 0; r < rows; ++r)
+    for (int i = 0; i < rows ;++i)
     {
-        for (int c = 0; c < columns; ++c)
+        for (int j = 0; j < columns ;++j)
         {
-            board[r][c] = CellBoard;
+            board[i][j] = CellBoard;
         }
     }
 }
@@ -27,8 +27,6 @@ bool SUSBoard::update_board(const bgf::Move<char>& move)
 
     if (!in_bounds(x, y) || board[x][y] != CellBoard || (upper_sym != 'S' && upper_sym != 'U'))
     {
-        cout << "[rejected] x=" << x << " y=" << y << " sym=" << upper_sym
-         << " cell=" << static_cast<int>(board[x][y]) << "\n";
         return false;
     }
 
