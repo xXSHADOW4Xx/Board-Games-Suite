@@ -2,6 +2,9 @@
 #include "SUS.h"
 #include "FourInRow.h"
 #include "Misere_Game.h"
+#include "Diamond_Game.h"
+#include "FourbyFour.h"
+#include "pyramid.h"
 #include "obstacles_tic_tac_toe.h"
 #include "Numerical.h"
 #include <iostream>
@@ -68,7 +71,7 @@ int main()
                 play_Word();
                 break;
             case 5:
-                play_Misère();
+                play_Misere();
                 break;
             case 6:
                 play_Diamond();
@@ -130,7 +133,7 @@ void play_Word()
 }
 
 
-void play_Misère()
+void play_Misere()
 {
     auto ui = make_shared<MisereConsoleUI>();
     auto board = make_shared<MisereBoard>();
@@ -143,19 +146,34 @@ void play_Misère()
 
 void play_Diamond()
 {
+    auto ui = make_shared<DiamondConsoleUI>();
+    auto board = make_shared<DiamondBoard>();
+    auto players = ui->setup_players();
 
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
 }
 
 
 void play_4x4TicTacToe()
 {
+    auto ui = std::make_shared<FourbyFour_ConsoleUI>();
+    auto board = std::make_shared<FourbyFour_Board>();
+    auto players = ui->setup_players();
 
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
 }
 
 
 void play_Pyramid()
 {
+    auto ui = std::make_shared<Pyramid_ConsoleUI>();
+    auto board = std::make_shared<Pyramid_Board>();
+    auto players = ui->setup_players();
 
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
 }
 
 void play_Numerical()
