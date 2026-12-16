@@ -1,5 +1,7 @@
 #include "BoardGame_Framework.h"
 #include "SUS.h"
+#include "FourInRow.h"
+#include "Misere_Game.h"
 #include "obstacles_tic_tac_toe.h"
 #include "Numerical.h"
 #include <iostream>
@@ -108,7 +110,12 @@ void play_SUS()
 
 void play_FourInRow()
 {
+    auto ui = make_shared<FourConsoleUI>();
+    auto board = make_shared<FourBoard>();
+    auto players = ui->setup_players();
 
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
 }
 
 void play_5x5TicTacToe()
@@ -125,7 +132,12 @@ void play_Word()
 
 void play_Misère()
 {
+    auto ui = make_shared<MisereConsoleUI>();
+    auto board = make_shared<MisereBoard>();
+    auto players = ui->setup_players();
 
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
 }
 
 
