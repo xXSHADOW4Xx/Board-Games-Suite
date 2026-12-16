@@ -4,19 +4,37 @@
 #include <iostream>
 using namespace std;
 
-void play_numerical();
-void play_obstacles();
+void play_SUS();
+void play_FourInRow();
+void play_5x5TicTacToe();
+void play_Word();
+void play_Misère();
+void play_Diamond();
+void play_4x4TicTacToe();
+void play_Pyramid();
+void play_Numerical();
+void play_Obstacles();
+void play_ThirdGroupGame();
 
 int main()
 {
     while (true)
     {
         cout << "\n==============================\n"
-             << "        Board Games Menu\n"
+             << "        NetRunners Menu\n"
              << "==============================\n"
-             << "1. Numerical\n"
-             << "2. Obstacles\n"
-             << "0. Exit\n"
+             << "1. SUS\n"
+             << "2. Four in a row\n"
+             << "3. 5 x 5 Tic Tac Toe\n"
+             << "4. Word\n"
+             << "5. Misère\n"
+             << "6. Diamond\n"
+             << "7. 4 x 4 Tic-Tac-Toe\n"
+             << "8. Pyramid\n"
+             << "9.  Numerical\n"
+             << "10. Obstacles\n"
+             << "11. Third group game\n"
+             << "0.  Exit\n"
              << "Choose a game: ";
 
         int choice;
@@ -35,10 +53,37 @@ int main()
         switch (choice)
         {
             case 1:
-                play_numerical();
+                play_SUS();
                 break;
             case 2:
-                play_obstacles();
+                play_FourInRow();
+                break;
+            case 3:
+                play_5x5TicTacToe();
+                break;
+            case 4:
+                play_Word();
+                break;
+            case 5:
+                play_Misère();
+                break;
+            case 6:
+                play_Diamond();
+                break;
+            case 7:
+                play_4x4TicTacToe();
+                break;
+            case 8:
+                play_Pyramid();
+                break;
+            case 9:
+                play_Numerical();
+                break;
+            case 10:
+                play_Obstacles();
+                break;
+            case 11:
+                play_ThirdGroupGame();
                 break;
             default:
                 cout << "Invalid choice. Try again.\n";
@@ -50,22 +95,72 @@ return 0;
 }
 
 
-void play_numerical()
+void play_SUS()
+{
+    
+}
+
+void play_FourInRow()
+{
+
+}
+
+void play_5x5TicTacToe()
+{
+
+}
+
+
+void play_Word()
+{
+
+}
+
+
+void play_Misère()
+{
+
+}
+
+
+void play_Diamond()
+{
+
+}
+
+
+void play_4x4TicTacToe()
+{
+
+}
+
+
+void play_Pyramid()
+{
+
+}
+
+void play_Numerical()
 {
     auto ui = make_shared<NumericalConsoleUI>();
     auto board = make_shared<Numerical>();
     auto players = ui->setup_players();
-
+    
     bgf::GameEngine<int> game(board, players, ui);
     game.run();
 }
 
-void play_obstacles()
+void play_Obstacles()
 {
     auto ui = make_shared<Obstacles_ConsoleUI>();
     auto board = make_shared<Obstacles_Board>();
     auto players = ui->setup_players();
-
+    
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
+}
+
+void play_ThirdGroupGame()
+{
+
 }
