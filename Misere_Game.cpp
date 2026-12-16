@@ -39,19 +39,7 @@ bool MisereBoard::undo_move(const bgf::Move<char> &move)
 }
 bool MisereBoard::is_win(const bgf::Player<char> &player) const
 {
-    char s = player.get_symbol();
-
-    for (int i = 0; i < 3; ++i)
-    {
-        if ((board[i][0] == s && board[i][1] == s && board[i][2] == s) ||
-            (board[0][i] == s && board[1][i] == s && board[2][i] == s))
-        {
-            return false;
-        }
-    }
-
-    return (board[0][0] == s && board[1][1] == s && board[2][2] == s) ||
-           (board[0][2] == s && board[1][1] == s && board[2][0] == s);
+    return false;
 }
 bool MisereBoard::is_lose(const bgf::Player<char> &player) const
 {
@@ -112,9 +100,9 @@ int MisereMinimaxPlayer::minimax(bgf::Board<char> &sim_board, int depth, bool is
     bgf::Player<char> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
 
     if (sim_board.is_lose(self_probe))
-        return 10 - depth;
-    if (sim_board.is_lose(opp_probe))
         return depth - 10;
+    if (sim_board.is_lose(opp_probe))
+        return 10 - depth;
     if (sim_board.is_draw(self_probe))
         return 0;
 
