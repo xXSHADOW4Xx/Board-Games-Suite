@@ -1,14 +1,15 @@
 #include "BoardGame_Framework.h"
 #include "SUS.h"
 #include "FourInRow.h"
+#include "fivebyfive_game.h"
+#include "word_game.h"
 #include "Misere_Game.h"
 #include "Diamond_Game.h"
 #include "FourbyFour.h"
 #include "pyramid.h"
 #include "obstacles_tic_tac_toe.h"
 #include "Numerical.h"
-#include "word_game.h"
-#include"fivebyfive_game.h"
+#include "Memory.h"
 #include <iostream>
 using namespace std;
 
@@ -16,13 +17,13 @@ void play_SUS();
 void play_FourInRow();
 void play_5x5TicTacToe();
 void play_Word();
-void play_Misère();
+void play_Misere();
 void play_Diamond();
 void play_4x4TicTacToe();
 void play_Pyramid();
 void play_Numerical();
 void play_Obstacles();
-void play_ThirdGroupGame();
+void play_Memory();
 
 int main()
 {
@@ -41,7 +42,7 @@ int main()
              << "8. Pyramid\n"
              << "9.  Numerical\n"
              << "10. Obstacles\n"
-             << "11. Third group game\n"
+             << "11. Memory\n"
              << "0.  Exit\n"
              << "Choose a game: ";
 
@@ -91,7 +92,7 @@ int main()
                 play_Obstacles();
                 break;
             case 11:
-                play_ThirdGroupGame();
+                play_Memory();
                 break;
             default:
                 cout << "Invalid choice. Try again.\n";
@@ -208,7 +209,12 @@ void play_Obstacles()
     game.run();
 }
 
-void play_ThirdGroupGame()
+void play_Memory()
 {
+    auto ui = make_shared<MemoryConsoleUI>();
+    auto board = make_shared<MemoryBoard>();
+    auto players = ui->setup_players();
 
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
 }

@@ -155,7 +155,9 @@ bool FourBoard::is_full() const
 
 bool FourBoard::is_draw(const bgf::Player<char>& player) const
 {
-    return is_full() && !is_win(player);
+    char other_sym = (player.get_symbol() == 'X') ? 'O' : 'X';
+
+return is_full() && !is_win(player) && !has_four_from(other_sym);
 }
 
 unique_ptr<bgf::Board<char>> FourBoard::clone() const
