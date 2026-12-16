@@ -1,4 +1,5 @@
 #include "BoardGame_Framework.h"
+#include "SUS.h"
 #include "obstacles_tic_tac_toe.h"
 #include "Numerical.h"
 #include <iostream>
@@ -20,9 +21,9 @@ int main()
 {
     while (true)
     {
-        cout << "\n==============================\n"
+        cout << "\n===============================\n"
              << "        NetRunners Menu\n"
-             << "==============================\n"
+             << "===============================\n"
              << "1. SUS\n"
              << "2. Four in a row\n"
              << "3. 5 x 5 Tic Tac Toe\n"
@@ -97,7 +98,12 @@ return 0;
 
 void play_SUS()
 {
-    
+    auto ui = make_shared<SUSConsoleUI>();
+    auto board = make_shared<SUSBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
 }
 
 void play_FourInRow()
