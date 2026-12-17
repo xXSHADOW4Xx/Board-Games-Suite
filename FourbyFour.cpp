@@ -2,6 +2,7 @@
 #include <iostream>
 #include <limits>
 #include <cmath>
+#include<algorithm>
 
 
 FourbyFour_Board::FourbyFour_Board()
@@ -39,6 +40,26 @@ bool FourbyFour_Board::update_board(const bgf::Move<char>& move) {
     return true;
 
 }
+bool FourbyFour_Board::undo_move(const bgf::Move<char>& move) {
+    int from_x = move.get_x()/5;
+    int from_y = move.get_y()/5;
+    int to_x   = move.get_x()%5;
+    int to_y   = move.get_y()%5;
+    char sym = move.get_symbol();
+
+    if (!in_bounds(from_x,from_y) || !in_bounds(to_x,to_y) ||
+        board[to_x][to_y]!=sym || board[from_x][from_y]!=BLANK)
+        return false;
+
+    board[to_x][to_y]=BLANK;
+    board[from_x][from_y]=sym;
+    n_moves--;
+    return true;
+}
+
+std::unique_ptr<bgf::Board<char>> FourbyFour_Board::clone() const {
+    return std::make_unique<FourbyFour_Board>(*this);
+}
 
 bool FourbyFour_Board::is_win(const bgf::Player<char>& player) const {
     char s = player.get_symbol();
@@ -64,7 +85,9 @@ bool FourbyFour_Board::is_win(const bgf::Player<char>& player) const {
 }
 
 bool FourbyFour_Board::is_draw(const bgf::Player<char>& player) const {
-    return get_valid_moves(player.get_symbol()).empty() && !is_win(player);
+
+    char opp = (player.get_symbol() == 'X') ? 'O' : 'X';
+    return get_valid_moves(opp).empty() && !is_win(player);
 }
 
 std::vector<bgf::Move<char>> FourbyFour_Board::get_valid_moves(char symbol) const {
@@ -89,6 +112,113 @@ std::vector<bgf::Move<char>> FourbyFour_Board::get_valid_moves(char symbol) cons
     
     return moves;
 }
+namespace {
+    const int WIN_SCORE = 1000;
+    const int INF       = 1000000;
+}
+
+FourbyFour_AIPlayer::FourbyFour_AIPlayer(std::string name, char symbol, int max_depth)
+    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI),
+      max_depth(max_depth) {
+}
+
+char FourbyFour_AIPlayer::opponent_symbol() const {
+    return (symbol == 'X') ? 'O' : 'X';
+}
+
+
+int FourbyFour_AIPlayer::evaluate(const bgf::Board<char>& b) const {
+    static const int dr[4] = { 0, 1, 1,  1 };
+    static const int dc[4] = { 1, 0, 1, -1 };
+
+    char me = symbol;
+    char opp = opponent_symbol();
+    int score = 0;
+
+    for (int r = 0; r < b.get_rows(); r++) {
+        for (int c = 0; c < b.get_columns(); c++) {
+            for (int d = 0; d < 4; d++) {
+                if (!b.in_bounds(r + 2 * dr[d], c + 2 * dc[d])) continue;
+
+                int mine = 0, theirs = 0;
+                for (int k = 0; k < 3; k++) {
+                    char cell = b.get_cell(r + k * dr[d], c + k * dc[d]);
+                    if (cell == me) mine++;
+                    else if (cell == opp) theirs++;
+                }
+
+                if (theirs == 0) score += (mine == 2) ? 10 : (mine == 1 ? 1 : 0);
+                if (mine == 0)   score -= (theirs == 2) ? 10 : (theirs == 1 ? 1 : 0);
+            }
+        }
+    }
+    return score;
+}
+
+int FourbyFour_AIPlayer::minimax(bgf::Board<char>& b, int depth, int alpha, int beta, bool maximizing) const {
+    bgf::Player<char> me_probe("me", symbol, bgf::PlayerType::AI);
+    bgf::Player<char> opp_probe("opp", opponent_symbol(), bgf::PlayerType::HUMAN);
+
+    if (b.is_win(me_probe))  return WIN_SCORE - depth;
+    if (b.is_win(opp_probe)) return depth - WIN_SCORE;
+
+    char side = maximizing ? symbol : opponent_symbol();
+    std::vector<bgf::Move<char>> moves = b.get_valid_moves(side);
+    if (moves.empty()) return 0;
+
+    if (depth >= max_depth) return evaluate(b);
+
+    if (maximizing) {
+        int best = -INF;
+        for (const auto& move : moves) {
+            b.update_board(move);
+            best = std::max(best, minimax(b, depth + 1, alpha, beta, false));
+            b.undo_move(move);
+
+            alpha = std::max(alpha, best);
+            if (beta <= alpha) break;
+        }
+        return best;
+    }
+    else {
+        int best = INF;
+        for (const auto& move : moves) {
+            b.update_board(move);
+            best = std::min(best, minimax(b, depth + 1, alpha, beta, true));
+            b.undo_move(move);
+
+            beta = std::min(beta, best);
+            if (beta <= alpha) break;
+        }
+        return best;
+    }
+}
+
+std::optional<bgf::Move<char>> FourbyFour_AIPlayer::choose_move() {
+    const bgf::Board<char>* real_board = get_board_ptr();
+    if (!real_board) return std::nullopt;
+
+    std::unique_ptr<bgf::Board<char>> sim = real_board->clone();
+    if (!sim) return std::nullopt;
+
+    std::vector<bgf::Move<char>> candidates = sim->get_valid_moves(symbol);
+    if (candidates.empty()) return std::nullopt;
+
+    int best_score = -INF;
+    std::optional<bgf::Move<char>> best_move = std::nullopt;
+
+    for (const auto& move : candidates) {
+        sim->update_board(move);
+        int score = minimax(*sim, 1, best_score, INF, false);
+        sim->undo_move(move);
+
+        if (score > best_score) {
+            best_score = score;
+            best_move = move;
+        }
+    }
+    return best_move;
+}
 
 FourbyFour_ConsoleUI::FourbyFour_ConsoleUI()
     : bgf::ConsoleUI<char>() {
@@ -102,6 +232,8 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> FourbyFour_ConsoleUI::setup_pl
         switch (type) {
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+        case bgf::PlayerType::AI:
+            return std::make_shared<FourbyFour_AIPlayer>(name, symbol);
         case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
@@ -123,7 +255,7 @@ std::optional<bgf::Move<char>> FourbyFour_ConsoleUI::get_human_move(const bgf::P
      from_y < 0 || from_y > 3|| to_y > 3 || to_y < 0) {
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Invalid input. Please enter two numbers between 0 and 3: ";
+        std::cout << "Invalid input. Please enter four numbers between 0 and 3: ";
     }
     int changed_x=from_x*5+to_x;
     int changed_y=from_y*5+to_y;
