@@ -1,6 +1,7 @@
 #include "pyramid.h"
 #include <iostream>
 #include <limits>
+#include<algorithm>
 
 
 Pyramid_Board::Pyramid_Board()
@@ -34,6 +35,25 @@ bool Pyramid_Board::update_board(const bgf::Move<char>& move) {
     return true;
 }
 
+bool Pyramid_Board::undo_move(const bgf::Move<char>& move) {
+    int x = move.get_x();
+    int y = move.get_y();
+
+    
+    if (!in_bounds(x, y) || board[x][y] == BLANK || board[x][y] == Obstacle) {
+        return false;
+    }
+
+    board[x][y] = BLANK;
+    n_moves--;
+    return true;
+}
+
+std::unique_ptr<bgf::Board<char>> Pyramid_Board::clone() const {
+    return std::make_unique<Pyramid_Board>(*this);
+}
+
+
 bool Pyramid_Board::is_win(const bgf::Player<char>& player) const {
     char s = player.get_symbol();
 
@@ -63,6 +83,7 @@ bool Pyramid_Board::is_win(const bgf::Player<char>& player) const {
     return false;
 }
 
+
 bool Pyramid_Board::is_draw(const bgf::Player<char>& player) const {
     return n_moves == 9 && !is_win(player);
 }
@@ -81,6 +102,81 @@ std::vector<bgf::Move<char>> Pyramid_Board::get_valid_moves(char symbol) const {
     return moves;
 }
 
+
+Pyramid_AIPlayer::Pyramid_AIPlayer(std::string name, char symbol)
+    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
+}
+
+char Pyramid_AIPlayer::opponent_symbol() const {
+    return (symbol == 'X') ? 'O' : 'X';
+}
+
+
+int Pyramid_AIPlayer::minimax(bgf::Board<char>& b, int depth, int alpha, int beta, bool maximizing) const {
+    bgf::Player<char> me_probe("me", symbol, bgf::PlayerType::AI);
+    bgf::Player<char> opp_probe("opp", opponent_symbol(), bgf::PlayerType::HUMAN);
+
+    
+    if (b.is_win(me_probe))  return 10 - depth;   
+    if (b.is_win(opp_probe)) return depth - 10;   
+
+    char side = maximizing ? symbol : opponent_symbol();
+    std::vector<bgf::Move<char>> moves = b.get_valid_moves(side);
+    if (moves.empty()) return 0;                 
+
+    if (maximizing) {
+        int best = std::numeric_limits<int>::min();
+        for (const auto& move : moves) {
+            b.update_board(move);
+            best = std::max(best, minimax(b, depth + 1, alpha, beta, false));
+            b.undo_move(move);
+
+            alpha = std::max(alpha, best);
+            if (beta <= alpha) break;   
+        }
+        return best;
+    }
+    else {
+        int best = std::numeric_limits<int>::max();
+        for (const auto& move : moves) {
+            b.update_board(move);
+            best = std::min(best, minimax(b, depth + 1, alpha, beta, true));
+            b.undo_move(move);
+
+            beta = std::min(beta, best);
+            if (beta <= alpha) break;   
+        }
+        return best;
+    }
+}
+
+std::optional<bgf::Move<char>> Pyramid_AIPlayer::choose_move() {
+    const bgf::Board<char>* real_board = get_board_ptr();
+    if (!real_board) return std::nullopt;
+
+
+    std::unique_ptr<bgf::Board<char>> sim = real_board->clone();
+    if (!sim) return std::nullopt;
+
+    std::vector<bgf::Move<char>> candidates = sim->get_valid_moves(symbol);
+    if (candidates.empty()) return std::nullopt;
+
+    int best_score = std::numeric_limits<int>::min();
+    std::optional<bgf::Move<char>> best_move = std::nullopt;
+
+    for (const auto& move : candidates) {
+        sim->update_board(move);
+        int score = minimax(*sim, 1, best_score, std::numeric_limits<int>::max(), false);
+        sim->undo_move(move);
+
+        if (score > best_score) {
+            best_score = score;
+            best_move = move;
+        }
+    }
+    return best_move;
+}
+
 Pyramid_ConsoleUI::Pyramid_ConsoleUI(): bgf::ConsoleUI<char>() {
 }
 
@@ -92,6 +188,8 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> Pyramid_ConsoleUI::setup_playe
         switch (type) {
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+        case bgf::PlayerType::AI:
+            return std::make_shared<Pyramid_AIPlayer>(name, symbol);
         case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
@@ -112,7 +210,7 @@ std::optional<bgf::Move<char>> Pyramid_ConsoleUI::get_human_move(const bgf::Play
     while (!(std::cin >> x >> y) || x < 0 || x > 2 || y < 0 || y > 4) {
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Invalid input. Please enter two numbers between 0 and 4: ";
+        std::cout << "Invalid input. Please enter x(0 to 2) and y (0 to 4) : ";
     }
 
     return bgf::Move<char>(x, y, player.get_symbol());
